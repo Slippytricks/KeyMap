@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>KeyMap - Keybind Configuration Mapper</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    :root {
+      --bg-primary: #09090b;
+      --bg-secondary: #18181b;
+      --bg-tertiary: #27272a;
+      --border: #3f3f46;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #22c55e;
+      --accent-dim: #166534;
+      --danger: #ef4444;
+      --danger-dim: #7f1d1d;
+      --warning: #eab308;
+      --warning-dim: #713f12;
+      --info: #3b82f6;
+      --info-dim: #1e3a8a;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent) 0%, #15803d 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    
+    .tagline {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    
+    /* Preset Bar */
+    .preset-bar {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .preset-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    
+    .preset-select {
+      flex: 1;
+      min-width: 150px;
+      padding: 10px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    
+    .preset-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .btn {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .btn:hover, .btn:active {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+    
+    .btn-accent {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .btn-accent:hover, .btn-accent:active {
+      background: var(--accent);
+      color: var(--bg-primary);
+    }
+    
+    .btn-icon {
+      padding: 10px;
+    }
+    
+    /* Action buttons row */
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+      font-size: 0.75rem;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+    
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    
+    .swatch-free { background: var(--bg-tertiary); }
+    .swatch-reserved { background: var(--danger-dim); border-color: var(--danger); }
+    .swatch-caution { background: var(--warning-dim); border-color: var(--warning); }
+    .swatch-mapped { background: var(--accent-dim); border-color: var(--accent); }
+    
+    /* Instructions */
+    .instructions {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    
+    .instructions code {
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+    }
+    
+    /* Keyboard */
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 24px;
+    }
+    
+    .row {
+      display: flex;
+      gap: 4px;
+    }
+    
+    .key {
+      min-width: 32px;
+      height: 46px;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.1s ease;
+      position: relative;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    
+    .key:active {
+      transform: scale(0.95);
+    }
+    
+    .key .binding {
+      font-size: 0.5rem;
+      font-weight: 400;
+      color: var(--accent);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 2px;
+    }
+    
+    .key.reserved {
+      background: var(--danger-dim);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    
+    .key.reserved .binding {
+      color: #fca5a5;
+    }
+    
+    .key.caution {
+      background: var(--warning-dim);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    
+    .key.caution .binding {
+      color: #fde047;
+    }
+    
+    .key.mapped {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .key.wide { min-width: 50px; }
+    .key.wider { min-width: 68px; }
+    .key.widest { min-width: 85px; }
+    .key.space { flex-grow: 1; min-width: 140px; }
+    
+    /* Section */
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 20px 0 12px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Modifier combos grid */
+    .mod-combos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+      gap: 4px;
+    }
+    
+    .mod-key {
+      height: 50px;
+    }
+    
+    .mod-key .mod-prefix {
+      font-size: 0.45rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .modal-overlay.active {
+      display: flex;
+    }
+    
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 340px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .modal h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    .modal-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    
+    .modal label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    
+    .modal input, .modal textarea, .modal select {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    
+    .modal input:focus, .modal textarea:focus, .modal select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .modal textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    
+    .modal-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    
+    .modal-buttons .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 12px;
+    }
+    
+    .btn-danger {
+      background: var(--danger-dim);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    
+    .btn-danger:hover {
+      background: var(--danger);
+      color: white;
+    }
+    
+    /* Status types selector */
+    .status-options {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .status-option {
+      flex: 1;
+      padding: 10px 8px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-primary);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    
+    .status-option.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    
+    .status-option[data-status="reserved"].active {
+      border-color: var(--danger);
+      background: var(--danger-dim);
+      color: var(--danger);
+    }
+    
+    .status-option[data-status="caution"].active {
+      border-color: var(--warning);
+      background: var(--warning-dim);
+      color: var(--warning);
+    }
+    
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-secondary);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 200;
+      transition: transform 0.3s ease;
+    }
+    
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    
+    /* File input hidden */
+    .hidden-input {
+      display: none;
+    }
+
+    /* Export format modal extras */
+    .format-preview {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      max-height: 150px;
+      overflow: auto;
+      white-space: pre;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">⌨</div>
+        <div>
+          <h1>KeyMap</h1>
+          <div class="tagline">Keybind Configuration Mapper</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="preset-bar">
+      <div class="preset-row">
+        <span class="preset-label">Preset:</span>
+        <select class="preset-select" id="preset-select">
+          <option value="__new__">New Map</option>
+          <option value="terminal-standard" selected>Terminal Standard</option>
+          <option value="vim-base">Vim Baseline</option>
+          <option value="emacs-base">Emacs Baseline</option>
+        </select>
+        <button class="btn btn-icon" onclick="showSaveModal()" title="Save preset">💾</button>
+        <button class="btn btn-icon" onclick="document.getElementById('import-file').click()" title="Import">📂</button>
+        <button class="btn btn-icon" onclick="exportPreset()" title="Export">📤</button>
+      </div>
+      <div class="actions-row">
+        <button class="btn" onclick="showExportFormatModal()">⚙️ Export Format</button>
+        <button class="btn" onclick="copyShareLink()">🔗 Share Link</button>
+        <button class="btn btn-danger" onclick="resetCurrent()">↺ Reset</button>
+      </div>
+    </div>
+
+    <input type="file" id="import-file" class="hidden-input" accept=".json" onchange="importPreset(event)">
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch swatch-free"></div> Free</div>
+      <div class="legend-item"><div class="legend-swatch swatch-reserved"></div> Reserved</div>
+      <div class="legend-item"><div class="legend-swatch swatch-caution"></div> Caution</div>
+      <div class="legend-item"><div class="legend-swatch swatch-mapped"></div> Mapped</div>
+    </div>
+
+    <div class="instructions">
+      <code>Tap</code> to cycle status &nbsp;•&nbsp; <code>Long press</code> to edit binding &nbsp;•&nbsp; Save presets to share configs
+    </div>
+
+    <div class="keyboard" id="keyboard">
+      <!-- Function row -->
+      <div class="row">
+        <div class="key wide" data-key="Esc">Esc</div>
+        <div class="key" data-key="F1">F1</div>
+        <div class="key" data-key="F2">F2</div>
+        <div class="key" data-key="F3">F3</div>
+        <div class="key" data-key="F4">F4</div>
+        <div class="key" data-key="F5">F5</div>
+        <div class="key" data-key="F6">F6</div>
+        <div class="key" data-key="F7">F7</div>
+        <div class="key" data-key="F8">F8</div>
+        <div class="key" data-key="F9">F9</div>
+        <div class="key" data-key="F10">F10</div>
+        <div class="key" data-key="F11">F11</div>
+        <div class="key" data-key="F12">F12</div>
+      </div>
+      
+      <!-- Number row -->
+      <div class="row">
+        <div class="key" data-key="`">`</div>
+        <div class="key" data-key="1">1</div>
+        <div class="key" data-key="2">2</div>
+        <div class="key" data-key="3">3</div>
+        <div class="key" data-key="4">4</div>
+        <div class="key" data-key="5">5</div>
+        <div class="key" data-key="6">6</div>
+        <div class="key" data-key="7">7</div>
+        <div class="key" data-key="8">8</div>
+        <div class="key" data-key="9">9</div>
+        <div class="key" data-key="0">0</div>
+        <div class="key" data-key="-">-</div>
+        <div class="key" data-key="=">=</div>
+      </div>
+      
+      <!-- QWERTY row -->
+      <div class="row">
+        <div class="key wide" data-key="Tab">Tab</div>
+        <div class="key" data-key="Q">Q</div>
+        <div class="key" data-key="W">W</div>
+        <div class="key" data-key="E">E</div>
+        <div class="key" data-key="R">R</div>
+        <div class="key" data-key="T">T</div>
+        <div class="key" data-key="Y">Y</div>
+        <div class="key" data-key="U">U</div>
+        <div class="key" data-key="I">I</div>
+        <div class="key" data-key="O">O</div>
+        <div class="key" data-key="P">P</div>
+        <div class="key" data-key="[">[</div>
+        <div class="key" data-key="]">]</div>
+        <div class="key" data-key="\">\</div>
+      </div>
+      
+      <!-- Home row -->
+      <div class="row">
+        <div class="key wider" data-key="Caps">Caps</div>
+        <div class="key" data-key="A">A</div>
+        <div class="key" data-key="S">S</div>
+        <div class="key" data-key="D">D</div>
+        <div class="key" data-key="F">F</div>
+        <div class="key" data-key="G">G</div>
+        <div class="key" data-key="H">H</div>
+        <div class="key" data-key="J">J</div>
+        <div class="key" data-key="K">K</div>
+        <div class="key" data-key="L">L</div>
+        <div class="key" data-key=";">;</div>
+        <div class="key" data-key="'">'</div>
+      </div>
+      
+      <!-- Bottom row -->
+      <div class="row">
+        <div class="key" data-key="Z">Z</div>
+        <div class="key" data-key="X">X</div>
+        <div class="key" data-key="C">C</div>
+        <div class="key" data-key="V">V</div>
+        <div class="key" data-key="B">B</div>
+        <div class="key" data-key="N">N</div>
+        <div class="key" data-key="M">M</div>
+        <div class="key" data-key=",">,</div>
+        <div class="key" data-key=".">.</div>
+        <div class="key" data-key="/">/</div>
+      </div>
+      
+      <!-- Space row -->
+      <div class="row">
+        <div class="key wider" data-key="Ctrl">Ctrl</div>
+        <div class="key wider" data-key="Alt">Alt</div>
+        <div class="key space" data-key="Space">Space</div>
+        <div class="key wide" data-key="←">←</div>
+        <div class="key wide" data-key="↓">↓</div>
+        <div class="key wide" data-key="↑">↑</div>
+        <div class="key wide" data-key="→">→</div>
+      </div>
+    </div>
+
+    <div class="section-title">Ctrl + Key</div>
+    <div class="mod-combos" id="ctrl-combos"></div>
+
+    <div class="section-title">Alt + Key</div>
+    <div class="mod-combos" id="alt-combos"></div>
+
+    <div class="section-title">Ctrl + Shift + Key</div>
+    <div class="mod-combos" id="ctrl-shift-combos"></div>
+  </div>
+
+  <!-- Edit Key Modal -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+      <h2 id="edit-modal-title">Edit Key</h2>
+      <p class="modal-subtitle" id="edit-modal-key">Ctrl+A</p>
+      
+      <label>Status</label>
+      <div class="status-options">
+        <div class="status-option" data-status="free">Free</div>
+        <div class="status-option" data-status="mapped">Mapped</div>
+        <div class="status-option" data-status="caution">Caution</div>
+        <div class="status-option" data-status="reserved">Reserved</div>
+      </div>
+      
+      <label>Binding / Label</label>
+      <input type="text" id="edit-binding" placeholder="e.g. panel-left, save, quit">
+      
+      <label>Notes (optional)</label>
+      <textarea id="edit-notes" placeholder="Additional context..."></textarea>
+      
+      <div class="modal-buttons">
+        <button class="btn" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn-accent" onclick="saveKeyEdit()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Preset Modal -->
+  <div class="modal-overlay" id="save-modal">
+    <div class="modal">
+      <h2>Save Preset</h2>
+      <p class="modal-subtitle">Save your current keybind configuration</p>
+      
+      <label>Preset Name</label>
+      <input type="text" id="save-name" placeholder="e.g. My Terminal Setup">
+      
+      <label>Description (optional)</label>
+      <textarea id="save-description" placeholder="What is this preset for?"></textarea>
+      
+      <div class="modal-buttons">
+        <button class="btn" onclick="closeSaveModal()">Cancel</button>
+        <button class="btn btn-accent" onclick="savePreset()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Format Modal -->
+  <div class="modal-overlay" id="format-modal">
+    <div class="modal">
+      <h2>Export Format</h2>
+      <p class="modal-subtitle">Configure how bindings are exported</p>
+      
+      <label>Format Template</label>
+      <select id="format-template">
+        <option value="markdown">Markdown</option>
+        <option value="json">JSON</option>
+        <option value="toml">TOML</option>
+        <option value="custom">Custom Template</option>
+      </select>
+      
+      <div id="custom-template-section" style="display:none;">
+        <label>Custom Template</label>
+        <textarea id="custom-template" placeholder="Use {key} and {binding} placeholders
+Example: bind {key} {binding}"></textarea>
+      </div>
+      
+      <label>Preview</label>
+      <div class="format-preview" id="format-preview">Loading...</div>
+      
+      <div class="modal-buttons">
+        <button class="btn" onclick="closeFormatModal()">Cancel</button>
+        <button class="btn btn-accent" onclick="copyFormattedExport()">📋 Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    // ============ STATE ============
+    let keymap = {};
+    let currentPreset = 'terminal-standard';
+    let currentEditKey = null;
+    let pressTimer = null;
+    let exportFormat = 'markdown';
+    let customTemplate = 'bind {key} {binding}';
+
+    // ============ BUILT-IN PRESETS ============
+    const builtInPresets = {
+      'terminal-standard': {
+        name: 'Terminal Standard',
+        description: 'Standard terminal reserved keys and readline bindings',
+        keys: {
+          'Ctrl+C': { status: 'reserved', binding: 'SIGINT', notes: 'Interrupt signal' },
+          'Ctrl+Z': { status: 'reserved', binding: 'SIGTSTP', notes: 'Suspend process' },
+          'Ctrl+D': { status: 'reserved', binding: 'EOF', notes: 'End of file / exit' },
+          'Ctrl+\\': { status: 'reserved', binding: 'SIGQUIT', notes: 'Quit signal' },
+          'Ctrl+S': { status: 'reserved', binding: 'XOFF', notes: 'Stop output' },
+          'Ctrl+Q': { status: 'reserved', binding: 'XON', notes: 'Resume output' },
+          'F1': { status: 'caution', binding: 'Help', notes: 'Often grabbed by terminal' },
+          'F11': { status: 'caution', binding: 'Fullscreen', notes: 'Often grabbed by terminal' },
+          'Tab': { status: 'caution', binding: 'Complete', notes: 'Autocomplete in shells' },
+          'Ctrl+A': { status: 'caution', binding: 'BoL', notes: 'Beginning of line' },
+          'Ctrl+E': { status: 'caution', binding: 'EoL', notes: 'End of line' },
+          'Ctrl+W': { status: 'caution', binding: 'Del Word', notes: 'Delete word backward' },
+          'Ctrl+U': { status: 'caution', binding: 'Del Line', notes: 'Delete to start of line' },
+          'Ctrl+K': { status: 'caution', binding: 'Kill', notes: 'Delete to end of line' },
+          'Ctrl+R': { status: 'caution', binding: 'Search', notes: 'Reverse history search' },
+          'Ctrl+L': { status: 'caution', binding: 'Clear', notes: 'Clear screen' },
+          'Ctrl+P': { status: 'caution', binding: 'Hist ↑', notes: 'Previous history' },
+          'Ctrl+N': { status: 'caution', binding: 'Hist ↓', notes: 'Next history' },
+          'Ctrl+Shift+C': { status: 'caution', binding: 'Copy', notes: 'Terminal copy' },
+          'Ctrl+Shift+V': { status: 'caution', binding: 'Paste', notes: 'Terminal paste' },
+        }
+      },
+      'vim-base': {
+        name: 'Vim Baseline',
+        description: 'Core Vim keybindings',
+        keys: {
+          'H': { status: 'mapped', binding: '←', notes: 'Move left' },
+          'J': { status: 'mapped', binding: '↓', notes: 'Move down' },
+          'K': { status: 'mapped', binding: '↑', notes: 'Move up' },
+          'L': { status: 'mapped', binding: '→', notes: 'Move right' },
+          'I': { status: 'mapped', binding: 'Insert', notes: 'Insert mode' },
+          'Esc': { status: 'mapped', binding: 'Normal', notes: 'Normal mode' },
+          'W': { status: 'mapped', binding: 'Word →', notes: 'Next word' },
+          'B': { status: 'mapped', binding: 'Word ←', notes: 'Previous word' },
+          'D': { status: 'mapped', binding: 'Delete', notes: 'Delete operator' },
+          'Y': { status: 'mapped', binding: 'Yank', notes: 'Copy operator' },
+          'P': { status: 'mapped', binding: 'Paste', notes: 'Paste after' },
+          'U': { status: 'mapped', binding: 'Undo', notes: 'Undo' },
+          'Ctrl+R': { status: 'mapped', binding: 'Redo', notes: 'Redo' },
+          '/': { status: 'mapped', binding: 'Search', notes: 'Search forward' },
+          ':': { status: 'mapped', binding: 'Command', notes: 'Command mode' },
+        }
+      },
+      'emacs-base': {
+        name: 'Emacs Baseline',
+        description: 'Core Emacs keybindings',
+        keys: {
+          'Ctrl+A': { status: 'mapped', binding: 'BoL', notes: 'Beginning of line' },
+          'Ctrl+E': { status: 'mapped', binding: 'EoL', notes: 'End of line' },
+          'Ctrl+F': { status: 'mapped', binding: 'Fwd', notes: 'Forward char' },
+          'Ctrl+B': { status: 'mapped', binding: 'Back', notes: 'Backward char' },
+          'Ctrl+N': { status: 'mapped', binding: 'Next', notes: 'Next line' },
+          'Ctrl+P': { status: 'mapped', binding: 'Prev', notes: 'Previous line' },
+          'Ctrl+K': { status: 'mapped', binding: 'Kill', notes: 'Kill line' },
+          'Ctrl+Y': { status: 'mapped', binding: 'Yank', notes: 'Yank (paste)' },
+          'Ctrl+W': { status: 'mapped', binding: 'Cut', notes: 'Cut region' },
+          'Ctrl+S': { status: 'mapped', binding: 'Search', notes: 'Incremental search' },
+          'Ctrl+G': { status: 'mapped', binding: 'Cancel', notes: 'Cancel command' },
+          'Ctrl+X': { status: 'caution', binding: 'Prefix', notes: 'Command prefix' },
+          'Alt+X': { status: 'mapped', binding: 'M-x', notes: 'Execute command' },
+        }
+      }
+    };
+
+    // ============ INIT ============
+    function init() {
+      generateModCombos();
+      loadFromStorage();
+      loadPreset(currentPreset);
+      setupEventListeners();
+      updatePresetSelect();
+    }
+
+    function generateModCombos() {
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      
+      const ctrlContainer = document.getElementById('ctrl-combos');
+      letters.forEach(letter => {
+        ctrlContainer.appendChild(createModKey('Ctrl+' + letter, 'Ctrl+', letter));
+      });
+
+      const altContainer = document.getElementById('alt-combos');
+      letters.forEach(letter => {
+        altContainer.appendChild(createModKey('Alt+' + letter, 'Alt+', letter));
+      });
+
+      const ctrlShiftContainer = document.getElementById('ctrl-shift-combos');
+      letters.forEach(letter => {
+        ctrlShiftContainer.appendChild(createModKey('Ctrl+Shift+' + letter, 'C+S+', letter));
+      });
+    }
+
+    function createModKey(key, prefix, letter) {
+      const div = document.createElement('div');
+      div.className = 'key mod-key';
+      div.dataset.key = key;
+      div.innerHTML = `<span class="mod-prefix">${prefix}</span>${letter}`;
+      return div;
+    }
+
+    function setupEventListeners() {
+      document.querySelectorAll('.key').forEach(keyEl => {
+        // Touch events
+        keyEl.addEventListener('touchstart', handleTouchStart, { passive: false });
+        keyEl.addEventListener('touchend', handleTouchEnd, { passive: false });
+        keyEl.addEventListener('touchmove', handleTouchMove, { passive: false });
+        
+        // Mouse events (desktop fallback)
+        keyEl.addEventListener('click', () => cycleKeyStatus(keyEl.dataset.key));
+        keyEl.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          openEditModal(keyEl.dataset.key);
+        });
+      });
+
+      // Preset select
+      document.getElementById('preset-select').addEventListener('change', (e) => {
+        loadPreset(e.target.value);
+      });
+
+      // Format template change
+      document.getElementById('format-template').addEventListener('change', (e) => {
+        exportFormat = e.target.value;
+        document.getElementById('custom-template-section').style.display = 
+          e.target.value === 'custom' ? 'block' : 'none';
+        updateFormatPreview();
+      });
+
+      document.getElementById('custom-template').addEventListener('input', (e) => {
+        customTemplate = e.target.value;
+        updateFormatPreview();
+      });
+
+      // Status options in edit modal
+      document.querySelectorAll('.status-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          document.querySelectorAll('.status-option').forEach(o => o.classList.remove('active'));
+          opt.classList.add('active');
+        });
+      });
+    }
+
+    function handleTouchStart(e) {
+      e.preventDefault();
+      const key = e.target.closest('.key').dataset.key;
+      pressTimer = setTimeout(() => {
+        openEditModal(key);
+        pressTimer = null;
+      }, 500);
+    }
+
+    function handleTouchEnd(e) {
+      e.preventDefault();
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        const key = e.target.closest('.key').dataset.key;
+        cycleKeyStatus(key);
+      }
+    }
+
+    function handleTouchMove() {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    }
+
+    // ============ KEY STATE ============
+    function getKeyState(key) {
+      return keymap[key] || { status: 'free', binding: '', notes: '' };
+    }
+
+    function setKeyState(key, state) {
+      if (state.status === 'free' && !state.binding && !state.notes) {
+        delete keymap[key];
+      } else {
+        keymap[key] = state;
+      }
+      updateKeyDisplay(key);
+      saveToStorage();
+    }
+
+    function cycleKeyStatus(key) {
+      const state = getKeyState(key);
+      const cycle = ['free', 'mapped', 'caution', 'reserved'];
+      const currentIndex = cycle.indexOf(state.status);
+      const nextStatus = cycle[(currentIndex + 1) % cycle.length];
+      setKeyState(key, { ...state, status: nextStatus });
+    }
+
+    function updateKeyDisplay(key) {
+      const keyEl = document.querySelector(`[data-key="${key}"]`);
+      if (!keyEl) return;
+
+      const state = getKeyState(key);
+      
+      keyEl.classList.remove('free', 'mapped', 'caution', 'reserved');
+      if (state.status !== 'free') {
+        keyEl.classList.add(state.status);
+      }
+
+      let bindingEl = keyEl.querySelector('.binding');
+      if (state.binding) {
+        if (!bindingEl) {
+          bindingEl = document.createElement('span');
+          bindingEl.className = 'binding';
+          keyEl.appendChild(bindingEl);
+        }
+        bindingEl.textContent = state.binding;
+      } else if (bindingEl) {
+        bindingEl.remove();
+      }
+    }
+
+    function updateAllKeys() {
+      document.querySelectorAll('.key').forEach(keyEl => {
+        const key = keyEl.dataset.key;
+        // Reset classes
+        keyEl.classList.remove('free', 'mapped', 'caution', 'reserved');
+        // Remove binding label
+        const bindingEl = keyEl.querySelector('.binding');
+        if (bindingEl) bindingEl.remove();
+        // Apply current state
+        updateKeyDisplay(key);
+      });
+    }
+
+    // ============ PRESETS ============
+    function loadPreset(presetId) {
+      currentPreset = presetId;
+      
+      if (presetId === '__new__') {
+        keymap = {};
+      } else if (builtInPresets[presetId]) {
+        keymap = JSON.parse(JSON.stringify(builtInPresets[presetId].keys));
+      } else {
+        // Load from localStorage
+        const saved = localStorage.getItem('keymap-preset-' + presetId);
+        if (saved) {
+          const preset = JSON.parse(saved);
+          keymap = preset.keys || {};
+        }
+      }
+      
+      updateAllKeys();
+      saveToStorage();
+    }
+
+    function updatePresetSelect() {
+      const select = document.getElementById('preset-select');
+      
+      // Clear custom options (keep built-ins)
+      const options = select.querySelectorAll('option');
+      options.forEach(opt => {
+        if (!builtInPresets[opt.value] && opt.value !== '__new__') {
+          opt.remove();
+        }
+      });
+
+      // Add custom presets from localStorage
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith('keymap-preset-')) {
+          const presetId = key.replace('keymap-preset-', '');
+          if (!builtInPresets[presetId]) {
+            const preset = JSON.parse(localStorage.getItem(key));
+            const option = document.createElement('option');
+            option.value = presetId;
+            option.textContent = preset.name || presetId;
+            select.appendChild(option);
+          }
+        }
+      }
+
+      select.value = currentPreset;
+    }
+
+    // ============ STORAGE ============
+    function saveToStorage() {
+      localStorage.setItem('keymap-current', JSON.stringify({
+        preset: currentPreset,
+        keys: keymap
+      }));
+    }
+
+    function loadFromStorage() {
+      const saved = localStorage.getItem('keymap-current');
+      if (saved) {
+        const data = JSON.parse(saved);
+        currentPreset = data.preset || 'terminal-standard';
+        keymap = data.keys || {};
+      }
+    }
+
+    // ============ MODALS ============
+    function openEditModal(key) {
+      currentEditKey = key;
+      const state = getKeyState(key);
+      
+      document.getElementById('edit-modal-title').textContent = 'Edit Key';
+      document.getElementById('edit-modal-key').textContent = key;
+      document.getElementById('edit-binding').value = state.binding || '';
+      document.getElementById('edit-notes').value = state.notes || '';
+      
+      document.querySelectorAll('.status-option').forEach(opt => {
+        opt.classList.toggle('active', opt.dataset.status === state.status);
+      });
+      
+      document.getElementById('edit-modal').classList.add('active');
+      setTimeout(() => document.getElementById('edit-binding').focus(), 100);
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.remove('active');
+      currentEditKey = null;
+    }
+
+    function saveKeyEdit() {
+      const status = document.querySelector('.status-option.active')?.dataset.status || 'free';
+      const binding = document.getElementById('edit-binding').value.trim();
+      const notes = document.getElementById('edit-notes').value.trim();
+      
+      setKeyState(currentEditKey, { status, binding, notes });
+      closeEditModal();
+      showToast('Key updated!');
+    }
+
+    function showSaveModal() {
+      document.getElementById('save-name').value = '';
+      document.getElementById('save-description').value = '';
+      document.getElementById('save-modal').classList.add('active');
+      setTimeout(() => document.getElementById('save-name').focus(), 100);
+    }
+
+    function closeSaveModal() {
+      document.getElementById('save-modal').classList.remove('active');
+    }
+
+    function savePreset() {
+      const name = document.getElementById('save-name').value.trim();
+      if (!name) {
+        showToast('Please enter a name');
+        return;
+      }
+      
+      const presetId = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const preset = {
+        name: name,
+        description: document.getElementById('save-description').value.trim(),
+        keys: JSON.parse(JSON.stringify(keymap))
+      };
+      
+      localStorage.setItem('keymap-preset-' + presetId, JSON.stringify(preset));
+      currentPreset = presetId;
+      updatePresetSelect();
+      closeSaveModal();
+      showToast('Preset saved!');
+    }
+
+    function showExportFormatModal() {
+      updateFormatPreview();
+      document.getElementById('format-modal').classList.add('active');
+    }
+
+    function closeFormatModal() {
+      document.getElementById('format-modal').classList.remove('active');
+    }
+
+    function updateFormatPreview() {
+      const preview = document.getElementById('format-preview');
+      preview.textContent = generateFormattedExport();
+    }
+
+    function generateFormattedExport() {
+      const mapped = Object.entries(keymap)
+        .filter(([k, v]) => v.status === 'mapped')
+        .sort((a, b) => a[0].localeCompare(b[0]));
+
+      switch (exportFormat) {
+        case 'markdown':
+          let md = `# Keybindings\n\n`;
+          md += `| Key | Binding | Notes |\n|-----|---------|-------|\n`;
+          mapped.forEach(([key, state]) => {
+            md += `| ${key} | ${state.binding || ''} | ${state.notes || ''} |\n`;
+          });
+          return md;
+
+        case 'json':
+          const jsonObj = {};
+          mapped.forEach(([key, state]) => {
+            jsonObj[key] = state.binding || key;
+          });
+          return JSON.stringify(jsonObj, null, 2);
+
+        case 'toml':
+          let toml = '[keybindings]\n';
+          mapped.forEach(([key, state]) => {
+            const safeKey = key.replace(/\+/g, '_').toLowerCase();
+            toml += `${safeKey} = "${state.binding || ''}"\n`;
+          });
+          return toml;
+
+        case 'custom':
+          return mapped.map(([key, state]) => {
+            return customTemplate
+              .replace(/{key}/g, key)
+              .replace(/{binding}/g, state.binding || '')
+              .replace(/{notes}/g, state.notes || '');
+          }).join('\n');
+
+        default:
+          return '';
+      }
+    }
+
+    function copyFormattedExport() {
+      const text = generateFormattedExport();
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied to clipboard!');
+        closeFormatModal();
+      });
+    }
+
+    // ============ IMPORT/EXPORT ============
+    function exportPreset() {
+      const preset = {
+        name: document.getElementById('preset-select').selectedOptions[0]?.textContent || 'Keymap',
+        description: '',
+        keys: keymap,
+        exportedAt: new Date().toISOString()
+      };
+      
+      const blob = new Blob([JSON.stringify(preset, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `keymap-${currentPreset}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported!');
+    }
+
+    function importPreset(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const preset = JSON.parse(e.target.result);
+          const presetId = (preset.name || 'imported').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          
+          localStorage.setItem('keymap-preset-' + presetId, JSON.stringify(preset));
+          currentPreset = presetId;
+          keymap = preset.keys || {};
+          updateAllKeys();
+          updatePresetSelect();
+          saveToStorage();
+          showToast('Imported: ' + preset.name);
+        } catch (err) {
+          showToast('Invalid file format');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function copyShareLink() {
+      const data = {
+        n: document.getElementById('preset-select').selectedOptions[0]?.textContent || 'Keymap',
+        k: keymap
+      };
+      const encoded = btoa(JSON.stringify(data));
+      const url = window.location.origin + window.location.pathname + '#' + encoded;
+      
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('Share link copied!');
+      });
+    }
+
+    function loadFromHash() {
+      if (window.location.hash) {
+        try {
+          const data = JSON.parse(atob(window.location.hash.slice(1)));
+          keymap = data.k || {};
+          currentPreset = '__new__';
+          updateAllKeys();
+          document.getElementById('preset-select').value = '__new__';
+          showToast('Loaded shared keymap: ' + (data.n || 'Unknown'));
+        } catch (err) {
+          // Invalid hash, ignore
+        }
+      }
+    }
+
+    function resetCurrent() {
+      if (confirm('Reset all keys in current map?')) {
+        keymap = {};
+        if (builtInPresets[currentPreset]) {
+          keymap = JSON.parse(JSON.stringify(builtInPresets[currentPreset].keys));
+        }
+        updateAllKeys();
+        saveToStorage();
+        showToast('Reset!');
+      }
+    }
+
+    // ============ TOAST ============
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ============ INIT ============
+    init();
+    loadFromHash();
+  </script>
+</body>
+</html>
